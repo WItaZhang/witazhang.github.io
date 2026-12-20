@@ -1,0 +1,149 @@
+// Pi 会话历史复核，Node.js 26.13.1，@earendil-works/pi-coding-agent 1.10.0
+// 在独立目录 pi-replay 里放入本文件，然后依次运行
+// npm init -y
+// npm install --save-exact --ignore-scripts @earendil-works/pi-coding-agent@1.10.0
+// node replay.mjs
+// 设置 SHOW_HISTORY=1 可查看各条件的角色与正文。第二组共测 6 种顺序，只打印其中一种的完整历史。
+// 材料取自 https://aclanthology.org/2026.findings-acl.1472.pdf 的表 4 与表 7。
+// 发言和摘要均为手写。只调用内存会话接口，不调用模型或自动摘要器。
+import assert from 'node:assert/strict';
+import { SessionManager, convertToLlm } from '@earendil-works/pi-coding-agent';
+
+const checked = '表 7 另测了 20 轮对话。平均响应时间从 12.5 秒变成 13.5 秒。';
+const unchecked = '我还没查到附录，先不要写响应时间。';
+const subject = '支线讨论了这篇论文如何衡量效率。';
+const finding = '表 7 单独的 20 轮测试中，平均响应时间从 12.5 秒增至 13.5 秒。';
+const followUp = '继续。';
+
+function fixture() {
+  const session = SessionManager.inMemory();
+  let tick = 0;
+  function user(text) {
+    return session.appendMessage({role: 'user', content: text, timestamp: ++tick});
+  }
+  function assistant(text) {
+    const cost = {input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0};
+    return session.appendMessage({
+      role: 'assistant', content: [{type: 'text', text}], timestamp: ++tick,
+      api: 'openai-completions', model: 'fixture', provider: 'fixture', stopReason: 'stop',
+      usage: {input: 0, output: 0, cacheRead: 0, cacheWrite: 0, totalTokens: 0, cost}
+    });
+  }
+  function history() {
+    return convertToLlm(session.buildSessionContext().messages).map(
+      ({role, content}) => [role, typeof content === 'string' ? content : content.map(c => c.text).join('')]
+    );
+  }
+  user('写一段关于 Context-Agent 效率的评述，先交代表 4，再谈等待时间。');
+  const main = assistant('表 4 报告，GPT-4.1 这一行的平均上下文 token 用量下降了 52.3%，');
+  return {session, user, assistant, history, main};
+}
+
+function replay(mode, evidence = checked) {
+  const {session, user, assistant, history, main} = fixture();
+  user('先停一下。附录里有实测的响应时间吗？');
+  const aside = assistant(evidence);
+
+  switch (mode) {
+    case '顺序追加': break;
+    case '回到原文': session.branch(main); break;
+    case '带回主题': session.branchWithSummary(main, subject); break;
+    case '带回结果': session.branchWithSummary(main, finding); break;
+    case '再从原文出发': {
+      const record = session.branchWithSummary(main, finding);
+      assert.equal(session.getEntry(record).fromId, aside);
+      assert.equal(session.getEntry(record).parentId, main);
+      session.branch(main);
+      break;
+    }
+    default: throw new Error('未知条件');
+  }
+  user(followUp);
+  const saved = session.getEntries();
+  assert.equal(saved.find(e => e.id === aside).message.content[0].text, evidence);
+  const visible = history();
+  assert.equal(visible.at(-1)[1], followUp);
+  return {
+    saved: saved.length, visible, hasTimes: ['12.5 秒','13.5 秒'].every(
+      term => visible.some(([role, text]) => text.includes(term))
+    )
+  };
+}
+
+for (const [mode, count, size, expected] of [
+  ['顺序追加', 5, 5, true], ['回到原文', 5, 3, false],
+  ['带回主题', 6, 4, false], ['带回结果', 6, 4, true],
+  ['再从原文出发', 6, 3, false]
+]) {
+  const r = replay(mode);
+  assert.deepEqual([r.saved, r.visible.length, r.hasTimes], [count, size, expected]);
+  console.log(mode, '保存条目', r.saved, '可见消息', r.visible.length, '包含两项时间', r.hasTimes);
+  if (process.env.SHOW_HISTORY === '1') console.log(JSON.stringify(r.visible, null, 2));
+}
+assert.deepEqual(replay('回到原文', checked).visible, replay('回到原文', unchecked).visible);
+assert.notDeepEqual(replay('顺序追加', checked).visible, replay('顺序追加', unchecked).visible);
+console.log('对照成立。更换支线答复后，直接回到原文所得的角色和正文相同，顺序追加所得的内容不同。');
+
+// 第二组在同一个共同起点下改变三条摘要的挂接位置。
+// 专用词只负责定位哪条证据进入了历史。它们不能判定模型是否理解或采纳证据。
+const checks = [
+  { key: 'a', question: '论文里的完成率是按任务算的吗？', marker: '检查点',
+    answer: '每项任务拆成至少三个检查点，计算平均完成率。', summary: 'TCR 按检查点计分。' },
+  { key: 'b', question: '表 4 里 20 轮的那一列是多少？', marker: '9,535',
+    answer: 'GPT-4.1 的平均上下文从 9,535 降到 4,137 个 token。', summary: '表 4，20 轮，GPT-4.1，9,535 降至 4,137 个 token。' },
+  { key: 'c', question: '附录里有计时吗？', marker: '13.5 秒', answer: checked, summary: finding }
+];
+function markers(visible) {
+  return checks.filter(item => visible.some(([, text]) => text.includes(item.marker))).map(x => x.key);
+}
+
+function replayThree(mode, order) {
+  const {session, user, assistant, history, main} = fixture();
+  let root = main;
+  const sourceIds = new Map();
+  const earlier = [];
+  for (const idx of order) {
+    const step = checks[idx];
+    session.branch(root);
+    user(step.question);
+    earlier.push(markers(history()));
+    const source = assistant(step.answer);
+    const record = session.branchWithSummary(root, step.summary);
+    assert.equal(session.getEntry(record).fromId, source);
+    sourceIds.set(idx, record);
+    if (mode === '接在上一条摘要之后') root = record;
+  }
+  if (mode === '回到原文并显式汇集') {
+    // 脚本指定三条摘要的 ID，按固定顺序读回，额外写入一条可见消息。
+    // 这是人为提供的取回规则，不代表 Pi 的默认操作。
+    const ids = checks.map((_, i) => sourceIds.get(i));
+    const content = ids.map(id => session.getEntry(id).summary).join('\n');
+    session.branch(main);
+    session.appendCustomMessageEntry('selected-findings', content, true, {ids});
+  }
+  user(followUp);
+  const saved = session.getEntries();
+  assert.equal(saved.filter(e => e.type === 'branch_summary').length, 3);
+  const visible = history();
+  const final = markers(visible);
+  const chain = mode === '接在上一条摘要之后';
+  const join = mode === '回到原文并显式汇集';
+  assert.equal(saved.length, join ? 13 : 12);
+  assert.equal(visible.length, chain ? 6 : 4);
+  assert.deepEqual(earlier, order.map((_, i) =>
+    chain ? order.slice(0, i).map(k => checks[k].key).sort() : []));
+  assert.deepEqual(final, chain || join ? ['a','b','c'] : [checks[order[2]].key]);
+  return {order, earlier, final, visible, saved: saved.length};
+}
+
+const orders = [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+for (const mode of ['每次回到同一处原文','接在上一条摘要之后','回到原文并显式汇集']) {
+  const results = orders.map(order => replayThree(mode, order));
+  const first = results[0];
+  console.log(mode,'保存条目',first.saved,'依次回答前已读到的其他结果',first.earlier,
+    '主线可见消息', first.visible.length, '6 种顺序最后可见的证据', results.map(r=>r.final.join('')));
+  if (mode === '回到原文并显式汇集') {
+    for (const r of results) assert.deepEqual(r.visible, first.visible);
+  }
+  if (process.env.SHOW_HISTORY === '1') console.log(JSON.stringify(first.visible, null, 2));
+}
