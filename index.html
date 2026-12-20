@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Qianqian Zhang, also known as WITA. AI agents, search and recommendation, writing and dance.">
+<title>WITA — Qianqian Zhang</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--background,#f4f3ee);color:var(--foreground,#242427)}
+body{font-family:var(--font-sans,system-ui,sans-serif)}
+button,a{font:inherit;color:inherit;letter-spacing:inherit}
+a{text-decoration:none}
+button{border:0;appearance:none;background:transparent;padding:0;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid currentColor;outline-offset:6px;border-radius:2px}
+.scene{position:relative;aspect-ratio:8/5;isolation:isolate;overflow:hidden;border-radius:var(--radius,8px);color:#252525;background:#efeee9;touch-action:manipulation;container-type:inline-size;font-family:"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.stage{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+.full,.full body{height:100%}
+.full .scene{width:100%;height:100%;aspect-ratio:auto;border-radius:0}
+.profile,.links,.areas,.tag,.title{position:absolute;z-index:1}
+.profile{letter-spacing:-.046em;font-size:clamp(16px,1.68cqw,38px);font-weight:500;left:5.35%;top:6.3%}
+.links{display:flex;gap:2.25cqw;right:5.3%;top:6.5%;align-items:baseline;font-size:clamp(13px,1.32cqw,30px);font-weight:450;letter-spacing:-.025em}
+.links a,.links button,.areas button{display:inline-block;position:relative;line-height:1.32}
+.links a:after,.links button:after,.areas button:after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:currentColor;transform-origin:left center;transform:scaleX(0);transition:transform .32s cubic-bezier(.21,.7,.24,1)}
+.links a:is(:hover,:focus-visible):after,.links button:is(:hover,:focus-visible):after,.areas button:is(:hover,:focus-visible):after{transform:scaleX(1)}
+.tag{font-size:clamp(13px,1.6cqw,35px);letter-spacing:-.038em;line-height:1.22;font-weight:400;left:5.35%;bottom:6.8%;margin:0}
+.areas{bottom:7.6%;right:5.35%;display:flex;align-items:baseline;gap:3.25cqw;letter-spacing:-.047em;font-weight:450;font-size:clamp(17px,2.21cqw,42px)}
+.title{touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.title:focus-visible{outline:none}
+.stage,.title{-webkit-user-select:none;user-select:none}
+@media(max-width:600px){.scene{aspect-ratio:10/13}}
+
+
+.scene{container-type:size}
+a,button{-webkit-tap-highlight-color:transparent}
+.profile{font-weight:500;letter-spacing:-.042em}
+.links{font-weight:400;letter-spacing:-.02em}
+.tag{letter-spacing:-.028em;line-height:1.28}
+.areas{font-weight:450;letter-spacing:-.041em}
+.areas button{isolation:isolate}
+.areas button::before,.links a::before,.links button::before{content:'';position:absolute;inset:-.56em -.45em}
+
+
+
+
+.full .scene{min-height:min(48vw,495px)}
+@media(max-width:700px){
+  .scene{aspect-ratio:10/14.4}
+}
+.scene.portrait .profile{font-size:clamp(18px,4.6cqw,37px);top:5.7%;left:6%}
+.scene.portrait .tag{font-size:clamp(16px,4.4cqw,36px);line-height:1.2;top:53%;bottom:auto;left:6%;width:91%}
+.scene.portrait .links{top:auto;bottom:5.6%;right:6%;left:6%;font-size:clamp(14px,3.7cqw,31px);justify-content:space-between;line-height:1.2}
+.scene.portrait .areas{display:grid;grid-template-columns:1fr 1fr;justify-items:start;left:6%;right:6%;gap:2.1cqh 2cqw;top:70%;bottom:auto;font-size:clamp(21px,5.7cqw,44px);font-weight:450;letter-spacing:-.042em}
+.scene.portrait .areas button::before{inset:-.24em -.33em}
+.scene.portrait .areas button:nth-child(even){justify-self:end}
+
+
+
+
+@media(max-width:700px) and (orientation:portrait), (max-width:550px){.full .scene{min-height:max(100vw,445px)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+[hidden]{display:none!important}
+.paper{position:absolute;inset:0;z-index:5;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;color:#272729;background:radial-gradient(ellipse 53% 58% at 30% 45%,#fffeFA 0%,#f6f5f1 55%,transparent 100%),linear-gradient(122deg,#f4f2ee,#e7e6e2);text-align:left;}
+.paper:focus{outline:none}
+.mast button,.links button,.links a,.areas button,.copy .actions>*{touch-action:manipulation}
+@media(pointer:coarse){
+  .links a,.links button,.copy .actions a,.copy .actions button,.mast button{position:relative}
+  .links a::before,.links button::before,.copy .actions a:before,.copy .actions button:before,.mast button:before{content:"";position:absolute;inset:50% -.22em auto;transform:translateY(-50%);height:max(44px,100%);pointer-events:auto}
+  .scene.portrait .areas button::before{inset:50% -.38em auto;transform:translateY(-50%);height:max(42px,100%)}
+}
+.folio{padding:4.2cqw 5.35cqw 6cqw;min-height:100%}
+.mast{display:flex;align-items:center;justify-content:space-between;font-size:clamp(14px,1.36cqw,22px);letter-spacing:-.027em}
+.wordmark{font:normal clamp(23px,2.5cqw,48px)/1 Baskerville,Georgia,serif;letter-spacing:-.02em;transform:rotate(-5deg)}
+
+#pageName{font:400 min(8cqw,135px)/.97 Baskerville,Georgia,serif;letter-spacing:-.06em;margin:0;outline:none;align-self:start}
+
+.paper[data-open="Engineering"] #pageName{font-size:min(6.55cqw,119px)}
+.paper[data-open="Résumé"] .spread{padding-top:5cqw}
+@container(max-width:890px){
+  .paper[data-open="Résumé"] .spread{padding-top:3.8cqw}
+}
+
+
+@container(max-width:640px){
+  .poster .scene:not(.portrait) .links{font-size:12px}
+  .poster .scene:not(.portrait) .areas{font-size:16px;gap:2.5cqw}
+  .poster .scene:not(.portrait) .tag{font-size:12px}
+
+
+}
+.spread{display:grid;grid-template-columns:40% 55%;gap:5%;padding-top:7.4cqw}
+.copy{font-size:clamp(15px,1.58cqw,26px);line-height:1.44;letter-spacing:-.019em;max-width:53ch}
+.copy h2{font:400 clamp(29px,3.58cqw,62px)/1.04 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.05em;margin:0 0 .48em;text-wrap:balance}
+.copy h3{font-size:1.02em;font-weight:550;margin:1.65em 0 .45em}
+.copy p{margin:.72em 0;text-wrap:pretty}
+.copy .credit,.copy .meta{color:#575652;font-size:.87em;line-height:1.46}
+.copy .meta{margin:0 0 1.08em;letter-spacing:0}
+.copy .actions{display:flex;flex-wrap:wrap;align-items:baseline;gap:1.45em;font-size:.93em;margin-top:1.55em}
+.copy .actions span{color:#62615d}
+.copy a,.copy .actions button,.home{display:inline;text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.21em;text-decoration-color:#9a9994;transition:text-decoration-color .18s}
+.copy a:hover,.copy .actions button:hover,.home:hover{text-decoration-color:currentColor}
+.copy section+section{margin-top:2.4em}
+.experience{font-size:.94em}
+.experience p{margin:.45em 0}
+.experience strong{font-weight:540}
+.counts{display:flex;align-items:center;justify-content:space-between;padding:2.5em 0 2.15em}
+.counts button{font:400 clamp(30px,4.26cqw,78px)/1 Baskerville,Georgia,serif;color:#8b8a84;text-align:center;flex:1;transition:color .38s,transform .56s cubic-bezier(.22,.83,.22,1)}
+.counts button.beat{color:#242426;transform:translateY(-.5em) scale(1.48) rotate(-8deg)}
+.counts button:nth-child(even).beat{transform:translateY(.36em) scale(1.22) rotate(8deg)}
+.address{user-select:all;overflow-wrap:anywhere}
+.print{display:none!important}
+.full .print{display:inline!important}
+.paper:not([hidden]){animation:enter .4s cubic-bezier(.26,.15,.26,1)}
+.paper:not([hidden]) .spread{animation:copyIn .52s cubic-bezier(.24,.68,.16,1)}
+@keyframes enter{from{opacity:0}to{opacity:1}}
+@keyframes copyIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.portrait .spread{grid-template-columns:auto;gap:7cqw;padding-top:10cqw}
+.portrait .paper #pageName{font-size:12cqw}
+.portrait .folio{padding:6cqw}
+.portrait .copy{font-size:clamp(15px,3.8cqw,25px)}
+.portrait .copy h2{font-size:clamp(24px,6.2cqw,43px)}
+@media print{
+  .full,.full body,.full .scene,.paper{height:auto!important;overflow:visible;position:static;container-type:normal;background:white;display:block}
+  .scene>:not(.paper),.mast,#pageName,.full .print{display:none!important}
+  .paper[hidden]{display:none!important}
+  .folio{padding:0}
+  .spread,.portrait .spread{display:block;padding:0}
+  .copy,.portrait .copy{font:12pt/1.4 Arial,sans-serif;max-width:none}
+  .copy h2,.portrait .copy h2{font-size:26pt}
+  .copy p{margin:.5em 0}
+  .copy a{color:inherit}
+  .paper,.paper .spread{animation:none!important}
+}
+@container(max-aspect-ratio: 1/1) and (min-aspect-ratio: 3/4){
+
+
+
+  .scene.portrait .areas{font-size:5.1cqw}
+  .scene.portrait .links{font-size:3.48cqw}
+}
+
+.cv-subtitle,.print-more{display:none}
+@media print{
+  @page{margin:17mm 18mm}
+  .paper .folio{padding:0!important}
+  .paper[data-open="Résumé"] .spread{padding-top:0!important}
+  .paper .copy,.portrait .paper .copy{font:11pt/1.46 "Helvetica Neue",Arial,sans-serif;letter-spacing:0}
+  .paper .copy h2,.portrait .paper .copy h2{font-size:31pt;line-height:1.05;margin-bottom:10pt}
+  .paper .copy h3{font:400 20pt/1.1 Baskerville,Georgia,serif;margin:23pt 0 11pt;letter-spacing:-.025em}
+  .paper .copy .credit,.paper .copy .experience{font-size:11pt}
+  .paper .copy .credit{color:#3e3e3d}
+  .paper .copy .experience p{margin:10pt 0}
+  .paper .copy .actions{margin-top:18pt}
+  .paper .cv-subtitle{float:right;display:block;transform:rotate(-5deg);font:32pt Baskerville,Georgia,serif;letter-spacing:-.04em}
+  .paper .print-more{display:block;margin-top:3pt;color:#505050}
+  .paper .copy .actions a{display:block}
+  .paper .copy a{color:#232326}
+}
+@media screen{
+  .scene{
+    --reading:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+    color:#303030;font-family:var(--reading);font-weight:365;
+  }
+  .profile{font-size:clamp(15px,1.54cqw,24px);font-weight:400;letter-spacing:-.024em}
+  .links{font-size:clamp(13px,1.19cqw,19px);font-weight:365;letter-spacing:-.008em;top:6.22%}
+  .tag{font-size:clamp(14px,1.37cqw,21px);font-weight:365;line-height:1.38;letter-spacing:-.012em}
+  .areas{font-size:clamp(17px,1.82cqw,28px);font-weight:365;letter-spacing:-.021em;gap:3.18cqw}
+  .areas button:after{bottom:-.13em;background:linear-gradient(90deg,transparent,currentColor 23%,currentColor 77%,transparent);opacity:0;transform-origin:50% 50%;transform:scaleX(.28);transition:transform .58s cubic-bezier(.22,.57,.27,1),opacity .45s ease}
+  .areas button:is(:hover,:focus-visible):after{opacity:.34;transform:scaleX(1)}
+  .scene.portrait .areas{font-size:clamp(19px,5.15cqw,32px);font-weight:365;letter-spacing:-.018em}
+  .scene.portrait .tag{font-size:clamp(15px,4.13cqw,25px);line-height:1.38}
+  .scene.portrait .profile{font-weight:400;font-size:clamp(16px,4.4cqw,29px)}
+  .scene.portrait .links{font-weight:375;font-size:clamp(14px,3.6cqw,22px)}
+  .paper{color:#303030}
+  .mast{letter-spacing:-.014em;font-size:clamp(13px,1.16cqw,18px);font-weight:365}
+  .wordmark{font-size:clamp(22px,2.15cqw,34px)}
+  .spread{grid-template-columns:32% 61%;gap:7%;padding-top:7.3cqw;margin:0 auto;max-width:1270px}
+  #pageName,.paper[data-open="Engineering"] #pageName{font:italic 400 clamp(32px,4.02cqw,56px)/1.04 Baskerville,Georgia,serif;letter-spacing:-.032em}
+  .copy{font-size:clamp(15px,1.37cqw,18px);font-weight:365;line-height:1.58;letter-spacing:-.007em;max-width:59ch}
+  .copy h2{font:365 clamp(23px,2.38cqw,31px)/1.2 var(--reading);letter-spacing:-.029em;margin-bottom:.6em}
+  .copy h3{font-size:1em;letter-spacing:-.01em;font-weight:440}
+  .copy p{margin:.83em 0}
+  .copy .credit,.copy .meta{font-size:max(13px,.88em);line-height:1.56;color:#5c5a56}
+  .copy .actions{font-size:max(14px,.9em);margin-top:1.55em;gap:1.65em}
+  .copy section+section{margin-top:2.3em}
+  .experience{font-size:.97em}
+  .experience strong{font-weight:440}
+  .counts button{font-size:clamp(26px,3cqw,46px)}
+  .portrait .spread{grid-template-columns:1fr;gap:6.3cqw;padding-top:8.2cqw}
+  .portrait .paper #pageName,.portrait .paper[data-open="Engineering"] #pageName{font-size:clamp(28px,7.7cqw,42px)}
+  .portrait .copy{font-size:clamp(15px,3.85cqw,18px);line-height:1.5}
+  .portrait .copy h2{font-size:clamp(21px,5.4cqw,28px)}
+  @container (max-width:660px){
+    .scene:not(.portrait) .areas{font-size:15px;gap:2.5cqw}
+    .scene:not(.portrait) .tag{font-size:12px}
+    .scene:not(.portrait) .links{font-size:12px}
+  }
+}
+</style>
+</head>
+<body class="poster">
+<main class="scene" aria-label="Qianqian Zhang, also known as WITA">
+  <canvas class="stage" aria-hidden="true"></canvas>
+  <div class="profile">Qianqian Zhang</div>
+  <button class="title" type="button" aria-label="WITA · What Am I Thinking About?" aria-expanded="false"></button>
+  <p class="tag">I build AI agents and study<br>search and recommendation.</p>
+  <nav aria-label="Explore" class="areas">
+    <button data-panel="Research">Research</button>
+    <button data-panel="Engineering">Engineering</button>
+    <button data-panel="Blog">Blog</button>
+    <button data-panel="Dance">Dance</button>
+  </nav>
+  <nav aria-label="Contact" class="links">
+    <a href="mailto:qianqian.zhang042@gmail.com">Email</a>
+    <a href="https://github.com/WItaZhang" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <a href="https://www.linkedin.com/in/qianqian-zhang-2994a4384/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    <button data-panel="Résumé">Résumé</button>
+  </nav>
+  <section class="paper" role="dialog" aria-modal="true" aria-labelledby="pageName" hidden>
+    <div class="folio">
+      <header class="mast">
+        <button type="button" aria-label="Back to WITA" class="wordmark" data-home>WITA</button>
+        <button type="button" class="home" data-home>Back to home</button>
+      </header>
+      <div class="spread">
+        <h1 id="pageName" tabindex="-1"></h1>
+        <div class="copy">
+          <article data-sheet="Research" hidden>
+            <div class="meta">ACM TIST · 2026</div>
+            <h2>UnifiedSSR+</h2>
+            <p>People move between searching and browsing. What can one activity tell us about the other?</p>
+            <p>We train one model on search and recommendation. It groups a person’s actions into sessions by intent and learns from both the queries they type and the products they view.</p>
+            <p class="credit">Qianqian Zhang, Jiayi Xie, Yikang Zhou, Jing Yi and Zhenzhong Chen</p>
+            <div class="actions"><a href="https://dl.acm.org/doi/10.1145/3828659">Read the paper</a><a href="https://github.com/WItaZhang/UnifiedSSR-plus">Code</a></div>
+          </article>
+          <article data-sheet="Engineering" hidden>
+            <section>
+              <h2>Project Map</h2>
+              <p>Explore how an agent’s skills and tools connect, then trace each connection back to the code that defines it.</p>
+              <div class="actions"><a href="https://project-map-omega.vercel.app/">Explore the demo</a><a href="https://github.com/WItaZhang/project-map">GitHub</a></div>
+            </section>
+            <section>
+              <h2>Job Right</h2>
+              <p>Try a new job filter on listings you’ve already rated. See what would disappear before you save the change.</p>
+              <div class="actions"><a href="https://job-right-langgraph.vercel.app/">Try it</a><a href="https://github.com/WItaZhang/job-right-langgraph">GitHub</a></div>
+            </section>
+          </article>
+          <article data-sheet="Blog" hidden>
+            <div class="meta">Design note · Draft</div>
+            <h2>What did my filter hide?</h2>
+            <p>Imagine telling a job search agent that you prefer remote work. Tomorrow, a hybrid role you saved vanishes from your shortlist. Would you notice?</p>
+            <p>I’d like to put the missing job next to the proposed rule. Seeing a real example makes it easier to decide whether “prefer remote” means “rank it higher” or “hide everything else.”</p>
+            <p>The next question I’d test is how often one example changes the rule people choose.</p>
+            <div class="actions"><a href="https://github.com/WItaZhang/job-right-langgraph">See Job Right</a></div>
+          </article>
+          <article data-sheet="Dance" hidden>
+            <div class="meta">Movement study · 01</div>
+            <h2>Eight counts</h2>
+            <div class="counts" role="group" aria-label="Select a count">
+              <button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button>
+            </div>
+            <div class="actions"><button id="play">Play</button><span>96 bpm</span></div>
+          </article>
+          <article data-sheet="Résumé" hidden>
+            <span class="cv-subtitle">WITA</span>
+            <h2>Qianqian Zhang</h2>
+            <p>MS in Data Science, UC San Diego<br>Expected graduation in 2027</p>
+            <p class="credit"><a href="mailto:qianqian.zhang042@gmail.com">qianqian.zhang042@gmail.com</a></p>
+            <div class="experience">
+              <h3>Selected experience</h3>
+              <p><strong>TikTok</strong> · An AI agent for account takeover defense.</p>
+              <p><strong>Baidu</strong> · Credit scoring across financial products.</p>
+              <h3>Research and open source</h3>
+              <p><a href="https://dl.acm.org/doi/10.1145/3828659">UnifiedSSR+</a> · Joint modeling of search and recommendation. Co-first author, ACM TIST, 2026.<span class="print-more">The model groups a user’s interactions by intent and learns from queries and products within each session.</span></p>
+              <p><a href="https://github.com/WItaZhang/project-map">Project Map</a> · A visual guide to agent codebases.<span class="print-more">Trace skills, tools and agents to their source files on a single interactive map. Basic analysis runs in the browser.</span></p>
+              <p><a href="https://github.com/WItaZhang/codex-job-agent">Job-search agent</a> · Job recommendations that learn from feedback.<span class="print-more">The agent finds matching roles, prepares applications and waits for approval before submitting them.</span></p>
+            </div>
+            <div class="actions">
+              <a href="https://github.com/WItaZhang">GitHub</a>
+              <a href="https://www.linkedin.com/in/qianqian-zhang-2994a4384/">LinkedIn</a>
+              <button class="print">Print résumé</button>
+            </div>
+          </article>
+          <article data-sheet="Contact" hidden>
+            <h2 class="contactName"></h2>
+            <p class="address"></p>
+            <div class="actions"><a class="follow">Open</a><button type="button" class="copyAddress">Copy address</button></div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+'use strict';
+const fontPaths=["M0 0H143V9H101L181 305L241 110L212 9H179V0H328V9H290L373 302L444 59Q456 10 408 9V0H515V9Q476 10 461 60L360 406H344L249 137L165 406H150L32 9H0Z","M529 0H697V9H653V391H697V400H529V391H573V9H529Z","M730 0H1056L1062 114H1053Q1036 10 958 10H932V391H984V400H802V391H854V10H828Q747 10 733 114H724Z","M1223 -6H1238L1381 391H1412V400H1255V391H1299L1256 270H1124L1098 344Q1082 391 1135 391V400H1022V391Q1065 391 1082 344ZM1191 83L1128 259H1252Z"];
+if(self===top && /^(file:|https?:)$/.test(location.protocol))document.documentElement.classList.add('full');
+const $=s=>document.querySelector(s);
+const scene=$('.scene'),stage=$('.stage'),title=$('.title'),ctx=stage.getContext('2d',{alpha:false});
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const logoShape=new Path2D(fontPaths.join(' '));
+const clamp=(x,lo=0,hi=1)=>Math.max(lo,Math.min(hi,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const smooth=t=>(t=clamp(t),t*t*(3-2*t));
+let W,H,unit,portrait,mark,rest,animator=0,lastFrame=0,share=0,targetShare=0;
+let pointer={x:0,y:0},lamp={x:0,y:0};
+function gradient(c,x,y,u,v,stops){
+  const g=c.createLinearGradient(x,y,u,v);
+  for(const [t,color] of stops)g.addColorStop(t,color);
+  return g;
+}
+const glows=new Map();
+function haze(x,y,w,h,rgb,alpha,a=0){
+  if(alpha<=.001)return;
+  let img=glows.get(rgb);
+  if(!img){
+    img=document.createElement('canvas');img.width=img.height=480;
+    const c=img.getContext('2d');
+    const g=c.createRadialGradient(240,240,0,240,240,240);
+    for(const [d,k] of [[0,1],[.27,.926],[.5,.657],[.68,.328],[.85,.071],[1,0]]){
+      g.addColorStop(d,'rgba('+rgb+','+k+')');
+    }
+    c.fillStyle=g;c.fillRect(0,0,480,480);glows.set(rgb,img);
+  }
+  ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.globalAlpha=clamp(alpha);
+  ctx.drawImage(img,-w,-h,w*2,h*2);ctx.restore();
+}
+function position(x,y,w,h,angle){
+  const q=angle*Math.PI/180,c=Math.cos(q),s=Math.sin(q),kx=w/1414,ky=h/400;
+  const tx=x-w*.5*c-h*.5*s,ty=y+w*.5*s-h*.5*c;
+  const mat=new DOMMatrix([kx*c,-kx*s,ky*s,ky*c,tx,ty]);
+  return {x,y,w,h,q,kx,ky,mat,tx,ty};
+}
+function space(){
+  clearTraces();
+  W=scene.clientWidth;H=scene.clientHeight;if(!W||!H)return;
+  unit=Math.min(devicePixelRatio||1,2.35,Math.sqrt(4250000/(W*H)));
+  stage.width=Math.round(W*unit);stage.height=Math.round(H*unit);
+  portrait=W/H<1.04 || W<=550;
+  scene.classList.toggle('portrait',portrait);
+  const pct=Math.min(W,H*1.86);
+  const compact=clamp((W/H-.64)/.32);
+  // The same four outlines as the cover, scaled together around their optical center.
+  mark=portrait
+    ? position(W*.491,H*(.297-.006*compact),W*.805,Math.min(W*.354,H*(.262-.018*compact)),4.5)
+    : position(W*.496,H*.47,W*.823,Math.min(pct*.297,H*.465),4.2);
+  const m=mark;
+  Object.assign(title.style,{transformOrigin:'50% 50%',transform:'rotate('+(-m.q)+'rad)',left:(m.x-m.w*.5)+'px',top:(m.y-m.h*.555)+'px',width:m.w+'px',height:m.h*1.11+'px'});
+  rest={x:m.x+m.w*.17,y:m.y+m.h*.44};
+  pointer={...rest};lamp={...rest};vx=vy=0;makeBase();
+  draw();
+}
+// The moving light has no polygon edges. A wide penumbra converges on a soft pool.
+let backdrop;
+function makeBase(){
+  backdrop=document.createElement('canvas');
+  backdrop.width=stage.width;backdrop.height=stage.height;
+  const c=backdrop.getContext('2d',{alpha:false});
+  const w=backdrop.width,h=backdrop.height;
+  c.fillStyle=gradient(c,0,0,w*.64,h,[[0,'#f3f2ef'],[.45,'#e8e7e3'],[.8,'#dddcd8'],[1,'#e6e5e2']]);
+  c.fillRect(0,0,w,h);
+  const fill=c.createRadialGradient(w*.16,h*.57,0,w*.17,h*.56,w*.82);
+  fill.addColorStop(0,'#fffefaac');fill.addColorStop(1,'#fffffb00');
+  c.fillStyle=fill;c.fillRect(0,0,w,h);
+  const tile=document.createElement('canvas');tile.width=tile.height=157;
+  const gc=tile.getContext('2d'),g=gc.createImageData(157,157);
+  let s=31999;
+  for(let k=0;k<g.data.length;k+=4){
+    s=(Math.imul(s,1664525)+1013904223)>>>0;
+    g.data[k]=g.data[k+1]=g.data[k+2]=(s&65536)?255:50;
+    g.data[k+3]=s%5;
+  }
+  gc.putImageData(g,0,0);
+  c.fillStyle=c.createPattern(tile,'repeat');c.fillRect(0,0,w,h);
+}
+function room(){
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.drawImage(backdrop,0,0);
+  ctx.setTransform(unit,0,0,unit,0,0);
+  const px=lamp.x,py=lamp.y,radius=Math.min(W,H*1.75);
+  const tilt=.26+(px/W-.5)*.61;
+  haze(px-H*.31*Math.sin(tilt),py-H*.29,radius*.185,H*.82,'255,254,247',.53,-tilt);
+  haze(px-H*.17*Math.sin(tilt),py-H*.13,radius*.174,H*.46,'255,255,249',.41,-tilt);
+  haze(px,py,radius*.245,radius*.123,'255,255,252',.87,-.059);
+  haze(px,py,radius*.148,radius*.071,'255,255,254',.98,-.059);
+}
+function placeLogo(){const m=mark.mat;ctx.transform(m.a,m.b,m.c,m.d,m.e,m.f)}
+function letters(){
+  const m=mark;
+  ctx.save();placeLogo();
+  const angle=clamp((lamp.x-m.tx)/m.w,-1,2);
+  const xx=angle*1414;
+  ctx.fillStyle=gradient(ctx,0,-32,0,418,[[0,'#29292a'],[1,'#222325']]);
+  ctx.fill(logoShape,'evenodd');
+  ctx.save();ctx.clip(logoShape,'evenodd');
+  haze(xx,211,465,805,'149,143,127',.135,-.28);
+
+  ctx.restore();
+  if(share>0&&!(portrait&&W<630)){
+    const pieces=[['hat Am',394,352,154],['hinking',945,352,132],['bout?',1377,352,110]];
+    ctx.fillStyle='#242423';
+    for(const [i,[text,x,y,w]] of pieces.entries()){
+      ctx.save();const p=smooth((share-.08*i)/.84);ctx.globalAlpha=p;
+      ctx.font='italic '+41+'px Baskerville, Georgia, serif';
+      ctx.fillText(text,x+7*(1-p),y+7*(1-p),w);
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+  if(portrait && W<630 && share>0){
+    ctx.save();
+    ctx.translate(m.x,m.y+m.h*.5+.058*H);
+    ctx.rotate(-m.q);
+    ctx.fillStyle='#29292a';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.font='italic '+clamp(W*.046,15,25)+'px Baskerville,Georgia,serif';
+    ctx.globalAlpha=smooth(share);
+    ctx.fillText('What Am I Thinking About?',0,(1-smooth(share))*6);
+    ctx.restore();
+  }
+}
+// Sample the typography once per layout. Each trace has its own release time.
+const samples=new Map(),traces=new Set();
+function softDot(){
+  const img=document.createElement('canvas');
+  img.width=img.height=32;
+  const p=img.getContext('2d'),g=p.createRadialGradient(16,16,0,16,16,16);
+  for(const [q,a] of [[0,1],[.24,.89],[.46,.54],[.7,.17],[1,0]])
+    g.addColorStop(q,'rgba(55,52,47,'+a+')');
+  p.fillStyle=g;p.fillRect(0,0,32,32);
+  return img;
+}
+const dust=softDot();
+function clearTraces(){
+  samples.clear();
+  traces.clear();
+}
+function letterSamples(el){
+  if(samples.has(el))return samples.get(el);
+  const style=getComputedStyle(el),fs=parseFloat(style.fontSize);
+  const rect=el.getBoundingClientRect(),at=localPosition(el),mask=document.createElement('canvas');
+  const scale=3;
+  mask.width=Math.ceil((rect.width+6)*scale);
+  mask.height=Math.ceil((rect.height+6)*scale);
+  const c=mask.getContext('2d',{willReadFrequently:true});
+  c.scale(scale,scale);
+  c.font=style.fontWeight+' '+style.fontSize+' '+style.fontFamily;
+  if(style.letterSpacing!=='normal')c.letterSpacing=style.letterSpacing;
+  c.textAlign='center';c.textBaseline='alphabetic';
+  const w=mask.width/scale,h=mask.height/scale;
+  c.fillText(el.textContent,w*.5,h*.5+fs*.347);
+  const pixels=c.getImageData(0,0,mask.width,mask.height).data;
+  const dots=[];
+  let seed=15311+group.indexOf(el)*187;
+  function random(){
+    seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+    return seed/4294967296;
+  }
+  const step=Math.max(4,Math.round(fs*.27));
+  for(let j=0;j<mask.height-step;j+=step){
+    for(let i=0;i<mask.width-step;i+=step){
+      const u=i+Math.floor(random()*step),v=j+Math.floor(random()*step);
+      if(pixels[4*(v*mask.width+u)+3]<85)continue;
+      const distance=fs*(.19+.72*random());
+      dots.push({
+        x:at.x+u/scale-w*.5,y:at.y+v/scale-h*.5,rank:u/mask.width,base:at.y+fs*.725,
+        span:distance,skew:(random()-.5)*fs*.65,
+        rise:fs*(random()-.5)*.31,curve:(random()-.42)*fs*.60,
+        wait:random()*125,life:599+random()*209,
+        radius:Math.max(.83,fs*.052)*(.74+random()*.79),
+        intensity:.165+random()*.29
+      });
+    }
+  }
+  const result={dots,at,fs};
+  samples.set(el,result);
+  return result;
+}
+function release(el){
+  const t=performance.now();
+  for(const tr of traces){
+    if((!el||tr.el===el)&&!Number.isFinite(tr.exit))tr.exit=t;
+  }
+}
+function gather(el){
+  if(reduceMotion.matches||!overlay.hidden)return;
+  const t=performance.now();
+  for(const tr of traces)if(tr.el===el&&t-tr.start<160)return;
+  release();
+  const {dots,at,fs}=letterSamples(el);
+  const side=clamp((lamp.x-at.x)/(fs*2.5),-1,1);
+  traces.add({el,dots,side:Math.abs(side)<.25?-.45:side,start:t,exit:Infinity});
+  awake();
+}
+function paintTraces(t){
+  if(!traces.size)return;
+  ctx.save();
+  for(const tr of traces){
+    const age=t-tr.start;
+    const leave=1-smooth((t-tr.exit)/415);
+    if(age>1305||leave<=0){traces.delete(tr);continue}
+    for(const d of tr.dots){
+      const across=tr.side>0?1-d.rank:d.rank;
+      const first=40+d.wait+320*across;
+      if(tr.exit-tr.start<first)continue;
+      const k=(age-first)/d.life;
+      if(k<=0||k>=1)continue;
+      const opacity=smooth(k/.32)*(1-smooth((k-.45)/.55))*d.intensity*leave;
+      if(opacity<.007)continue;
+      const tail=1-smooth(k);
+      const arc=Math.sin(k*Math.PI)*tail;
+      const x=d.x+(tr.side*d.span+d.skew)*tail+d.curve*arc*.38;
+      const y=lerp(d.y,d.base+d.rise+.095*d.span,tail)-d.curve*arc;
+      const r=d.radius*(.67+.53*tail);
+      ctx.globalAlpha=opacity;
+      ctx.drawImage(dust,x-r,y-r,r*2,r*2);
+    }
+  }
+  ctx.restore();
+}
+// A critically damped response keeps the light continuous across nearby links.
+let vx=0,vy=0;
+function aim(dt){
+  const rate=24,decay=Math.exp(-rate*dt);
+  const dx=lamp.x-pointer.x,dy=lamp.y-pointer.y;
+  if(reduceMotion.matches||(Math.hypot(dx,dy)<.09&&Math.hypot(vx,vy)<2.4)){
+    lamp.x=pointer.x;lamp.y=pointer.y;vx=vy=0;return false;
+  }
+  const ax=vx+rate*dx,ay=vy+rate*dy;
+  lamp.x=pointer.x+(dx+ax*dt)*decay;
+  lamp.y=pointer.y+(dy+ay*dt)*decay;
+  vx=(vx-rate*ax*dt)*decay;
+  vy=(vy-rate*ay*dt)*decay;
+  return true;
+}
+function draw(t=performance.now()){
+  ctx.setTransform(unit,0,0,unit,0,0);room();letters();paintTraces(t);
+}
+function frame(t){
+  animator=0;const dt=clamp((t-lastFrame)/1000,0,.04);lastFrame=t;
+  const moving=aim(dt);
+  share=reduceMotion.matches?targetShare:clamp(share+(targetShare?1:-1)*dt/(targetShare ? .42 : .3));
+  draw(t);
+  if(traces.size||share!==targetShare||moving)awake();
+}
+function awake(){
+  if(animator)return;
+  if(performance.now()-lastFrame>65)lastFrame=performance.now()-12;
+  animator=requestAnimationFrame(frame);
+}
+const overlay=$('.paper'), heading=$('#pageName');
+const all=selector=>Array.from(document.querySelectorAll(selector));
+const group=all('.areas button');
+const homeParts=Array.from(scene.children).filter(el=>el!==overlay&&el!==stage);
+const cards=all('[data-sheet]');
+const independent=document.documentElement.classList.contains('full');
+const counts=all('.counts button');
+let fixed=false, keyboard=false, previous=null, beat=0, playing=0, pause=null;
+function openCaption(on){
+  targetShare=Number(on);
+  title.setAttribute('aria-expanded',String(on));
+  awake();
+}
+function localPosition(el){
+  const r=el.getBoundingClientRect(),p=scene.getBoundingClientRect();
+  return {x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top};
+}
+function resetLight(){
+  pointer={...rest};openCaption(fixed);
+}
+scene.addEventListener('pointermove',e=>{
+  if(!overlay.hidden||e.pointerType==='touch')return;
+  keyboard=false;
+  const p=scene.getBoundingClientRect();
+  pointer={x:e.clientX-p.left,y:e.clientY-p.top};
+  openCaption(fixed||e.target===title);
+});
+scene.addEventListener('pointerleave',e=>{
+  if(overlay.hidden&&e.pointerType!=='touch'&&!keyboard)resetLight();
+});
+title.addEventListener('click',()=>{
+  fixed=!fixed;
+  openCaption(fixed);
+});
+for(const el of all('.scene > button,.links a,.links button,.areas button')){
+  el.addEventListener('focus',()=>{
+    if(!keyboard)return;
+    pointer=localPosition(el);
+    openCaption(fixed||el===title);
+    if(group.includes(el))gather(el);
+  });
+}
+scene.addEventListener('pointerdown',e=>{
+  keyboard=false;
+  if(!overlay.hidden)return;
+  if(e.target!==title&&fixed){fixed=false;openCaption(false)}
+  const b=e.target.closest('.areas button');
+  if(e.pointerType==='touch'&&b){pointer=localPosition(b);gather(b)}
+});
+scene.addEventListener('focusout',e=>{
+  if(overlay.hidden&&keyboard&&!scene.contains(e.relatedTarget))resetLight();
+});
+for(const b of group){
+  b.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')gather(b)});
+  b.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')release(b)});
+  b.addEventListener('blur',()=>{if(keyboard)release(b)});
+}
+function chooseBeat(n){
+  beat=n;
+  counts.forEach((k,i)=>{
+    k.classList.toggle('beat',i===beat);
+    k.setAttribute('aria-pressed',String(i===beat));
+  });
+}
+function stopBeat(){
+  clearInterval(playing);
+  playing=0;
+  $('#play').textContent='Play';
+}
+$('#play').addEventListener('click',()=>{
+  if(playing){stopBeat();return}
+  $('#play').textContent='Pause';
+  chooseBeat((beat+1)%8);
+  playing=setInterval(()=>chooseBeat((beat+1)%8),625);
+});
+counts.forEach((node,i)=>node.addEventListener('click',()=>{stopBeat();chooseBeat(i)}));
+let leaving=null;
+function reveal(name,from){
+  clearTimeout(pause);
+  if(leaving){leaving.cancel();leaving=null}
+  previous=from;
+  release();
+  stopBeat();
+  if(name==='Dance')chooseBeat(0);
+  if(independent)document.title=name+' — Qianqian Zhang';
+  heading.textContent=name;
+  overlay.dataset.open=name;
+  cards.forEach(c=>c.hidden=c.dataset.sheet!==name);
+  fixed=false;
+  openCaption(false);
+  for(const el of homeParts)el.inert=true;
+  overlay.hidden=false;
+  overlay.scrollTop=0;
+  heading.focus({preventScroll:true});
+}
+function closePage(){
+  clearTimeout(pause);
+  if(leaving)return;
+  stopBeat();
+  if(independent)document.title=homeTitle;
+  resetLight();
+  function complete(){
+    overlay.hidden=true;
+    if(leaving){leaving.cancel();leaving=null}
+    for(const el of homeParts)el.inert=false;
+    if(previous)previous.focus({preventScroll:true});
+  }
+  if(reduceMotion.matches||!overlay.animate){complete();return}
+  const start=Number(getComputedStyle(overlay).opacity);
+  leaving=overlay.animate([{opacity:start},{opacity:0}],{
+    duration:240,easing:'cubic-bezier(.28,.04,.34,1)',fill:'forwards'
+  });
+  leaving.onfinish=complete;
+}
+// Sections are addressable in the standalone file, including #resume.
+const routes=all('[data-panel]');
+const homeTitle=document.title;
+const pathKey=n=>n==='Résumé'?'resume':n.toLowerCase();
+function goTo(b){
+  const name=b.dataset.panel;
+  if(independent){
+    try{history.pushState({fromWita:true},'', '#'+pathKey(name))}catch{}
+  }
+  reveal(name,b);
+}
+function home(){
+  if(independent&&location.hash){
+    if(history.state?.fromWita){history.back();return}
+    try{history.replaceState(null,'',location.href.split('#')[0])}catch{}
+  }
+  closePage();
+}
+function followRoute(){
+  const b=routes.find(node=>pathKey(node.dataset.panel)===location.hash.slice(1));
+  if(b)reveal(b.dataset.panel,b);
+  else if(!overlay.hidden)closePage();
+}
+all('[data-home]').forEach(b=>b.addEventListener('click',home));
+routes.forEach(b=>b.addEventListener('click',e=>{
+  if(b.closest('.areas')&&e.detail!==0&&!reduceMotion.matches){
+    clearTimeout(pause);
+    pause=setTimeout(()=>goTo(b),85);
+  }else goTo(b);
+}));
+for(const a of all('.paper a[href^="https:"]')){
+  a.target='_blank';a.rel='noopener noreferrer';
+}
+// In the inline view the full address remains available even when opening a tab is restricted.
+for(const a of all('.links a')){
+  a.addEventListener('click',e=>{
+    if(independent)return;
+    e.preventDefault();
+    $('.contactName').textContent=a.textContent;
+    $('.address').textContent=a.getAttribute('href').replace(/^mailto:/,'');
+    $('.copyAddress').textContent='Copy address';
+    const follow=$('.follow');
+    follow.href=a.href;follow.target='_blank';follow.rel='noopener noreferrer';
+    follow.textContent=a.href.startsWith('mailto:')?'Compose email':'Open profile';
+    reveal('Contact',a);
+  });
+}
+$('.copyAddress').addEventListener('click',async e=>{
+  const b=e.currentTarget,addr=$('.address');
+  try{
+    await navigator.clipboard.writeText(addr.textContent);
+    b.textContent='Copied';
+  }catch{
+    const r=document.createRange();
+    r.selectNodeContents(addr);
+    const sel=getSelection();sel.removeAllRanges();sel.addRange(r);
+    let copied=false;
+    try{copied=document.execCommand('copy')}catch{}
+    b.textContent=copied?'Copied':'Address selected';
+  }
+});
+$('.print').addEventListener('click',()=>window.print());
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    clearTimeout(pause);
+    if(overlay.hidden){fixed=false;resetLight()}
+    else home();
+  }
+  if(e.key!=='Tab')return;
+  keyboard=true;
+  if(overlay.hidden)return;
+  const available=all('.paper a[href],.paper button').filter(el=>el.getClientRects().length);
+  const first=available[0],last=available.at(-1),el=document.activeElement;
+  if(e.shiftKey&&(el===first||el===heading)){last.focus();e.preventDefault()}
+  else if(!e.shiftKey&&el===last){first.focus();e.preventDefault()}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopBeat()});
+reduceMotion.addEventListener('change',()=>{clearTraces();awake()});
+new ResizeObserver(space).observe(scene);
+space();
+if(independent){
+  addEventListener('hashchange',followRoute);
+  followRoute();
+}
+</script>
+</body>
+</html>
+
+
