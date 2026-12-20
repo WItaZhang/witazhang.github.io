@@ -1,0 +1,35 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="32" height="32">
+  <title>Qianqian Zhang</title>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      #lamp { color: #f5f1e8 }
+      #rim { color: #2c2b30 }
+      #light { color: #ffc369 }
+    }
+  </style>
+  <g id="light" color="#e99827" fill="currentColor">
+    <circle cx="11.32" cy="6.08" r="1.86"/>
+    <path d="M12.87 8.94l.69 1.15M10.08 9.62l-.07 1.14M14.42 7.08l.96.45"
+          stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+  </g>
+  <defs>
+    <path id="arm" d="M5.5 13.93 2.15 7.58l6.9-5.14" fill="none" stroke="currentColor"
+          stroke-linejoin="round"/>
+    <g id="frame">
+      <circle cx="2.15" cy="7.58" r="1.68"/>
+      <path d="M1.4 15.23c-.45 0-.56-.37-.36-.74.55-1.08 1.48-1.56 2.87-1.56h3.18c1.39 0 2.32.48 2.87 1.56.2.37.09.74-.36.74Z"/>
+      <g transform="translate(10.18 4.18) rotate(-31)">
+        <rect x="-1.08" y="-3.89" width="2.16" height="2.15" rx=".5"/>
+        <path d="M-4.16 2.13q-.83 0-.30-.69l.52-.67C-3.62-1.56-2.25-2.58 0-2.58S3.62-1.56 3.94.77l.52.67q.53.69-.30.69Z"/>
+      </g>
+    </g>
+  </defs>
+  <g id="rim" color="#f5f1e8" fill="currentColor" stroke="currentColor" stroke-linejoin="round">
+    <use xlink:href="#arm" stroke-width="2.77"/>
+    <use xlink:href="#frame" stroke-width="1.10"/>
+  </g>
+  <g id="lamp" color="#2c2b30" fill="currentColor">
+    <use xlink:href="#arm" stroke-width="1.67"/>
+    <use xlink:href="#frame"/>
+  </g>
+</svg>

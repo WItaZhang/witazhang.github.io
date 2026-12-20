@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Qianqian Zhang, also known as WITA. AI agents, search and recommendation, writing and dance.">
-<title>WITA — Qianqian Zhang</title>
+<title>Qianqian Zhang</title>
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:var(--background,#f4f3ee);color:var(--foreground,#242427)}
@@ -638,7 +640,7 @@ function reveal(name,from){
   release();
   stopBeat();
   if(name==='Dance')chooseBeat(0);
-  if(independent)document.title=name+' — Qianqian Zhang';
+  if(independent)document.title=homeTitle+' — '+name;
   heading.textContent=name;
   overlay.dataset.open=name;
   cards.forEach(c=>c.hidden=c.dataset.sheet!==name);
